@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Locked - Encrypted</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, #1a0000 0%, #000000 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { background: radial-gradient(ellipse at center, #1a0000 0%, #000000 100%); }
+            50% { background: radial-gradient(ellipse at center, #2a0000 0%, #000000 100%); }
+        }
+
+        #ransomware-container {
+            width: 95%;
+            max-width: 900px;
+            max-height: 95vh;
+            background: rgba(20, 0, 0, 0.95);
+            border: 2px solid #ff0000;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.3), inset 0 0 50px rgba(255, 0, 0, 0.1);
+            overflow-y: auto;
+            position: relative;
+        }
+
+        #ransomware-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #ransomware-container::-webkit-scrollbar-track {
+            background: #1a0000;
+        }
+
+        #ransomware-container::-webkit-scrollbar-thumb {
+            background: #ff0000;
+            border-radius: 10px;
+        }
+
+        #header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ff000033;
+            margin-bottom: 20px;
+        }
+
+        #status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #status-dot {
+            width: 16px;
+            height: 16px;
+            background: #ff0000;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+            box-shadow: 0 0 20px #ff0000;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        #status-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 18px;
+            font-weight: 700;
+            color: #ff0000;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        #timer {
+            text-align: right;
+        }
+
+        #time-display {
+            font-family: 'Orbitron', monospace;
+            font-size: 32px;
+            font-weight: 900;
+            color: #ff3333;
+            display: block;
+            text-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+            animation: timerGlow 2s infinite;
+        }
+
+        @keyframes timerGlow {
+            0%, 100% { text-shadow: 0 0 30px rgba(255, 0, 0, 0.6); }
+            50% { text-shadow: 0 0 60px rgba(255, 0, 0, 0.9); }
+        }
+
+        #timer-label {
+            font-size: 11px;
+            color: #ff6666;
+            letter-spacing: 2px;
+            font-weight: 300;
+        }
+
+        #main-content {
+            position: relative;
+        }
+
+        #icon-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #skull-icon {
+            font-size: 80px;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 40px rgba(255, 0, 0, 0.5));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        #title {
+            font-family: 'Orbitron', monospace;
+            font-size: 28px;
+            font-weight: 900;
+            color: #ff0000;
+            text-align: center;
+            text-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        #message-box {
+            background: rgba(255, 0, 0, 0.08);
+            border-left: 4px solid #ff0000;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+
+        #main-message {
+            color: #ffcccc;
+            line-height: 1.8;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        #warning-message {
+            color: #ff6666;
+            font-size: 14px;
+            line-height: 1.6;
+            background: rgba(255, 0, 0, 0.15);
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #ff000066;
+        }
+
+        #file-list {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #ff000033;
+        }
+
+        #file-list h3 {
+            color: #ff6666;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        #file-scroll {
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        #file-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #file-scroll::-webkit-scrollbar-track {
+            background: #0a0000;
+        }
+
+        #file-scroll::-webkit-scrollbar-thumb {
+            background: #ff0000;
+            border-radius: 10px;
+        }
+
+        #encrypted-files {
+            list-style: none;
+            padding: 0;
+        }
+
+        #encrypted-files li {
+            color: #ff9999;
+            padding: 6px 12px;
+            margin: 4px 0;
+            background: rgba(255, 0, 0, 0.08);
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid #ff0000;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        #encrypted-files li .file-size {
+            color: #ff6666;
+            font-size: 11px;
+        }
+
+        #payment-section {
+            background: rgba(255, 0, 0, 0.05);
+            border: 1px solid #ff000066;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        #payment-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        #bitcoin-address {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid #ff880066;
+            flex: 1;
+        }
+
+        #btc-label {
+            color: #ffaa44;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        #btc-address {
+            color: #ffcc88;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            letter-spacing: 1px;
+            word-break: break-all;
+        }
+
+        #copy-btn {
+            background: #ff8800;
+            color: #000;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        #copy-btn:hover {
+            background: #ffaa44;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 136, 0, 0.4);
+        }
+
+        #amount-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: rgba(255, 0, 0, 0.15);
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid #ff000066;
+        }
+
+        #amount-label {
+            color: #ff6666;
+            font-weight: 700;
+        }
+
+        #amount-value {
+            color: #ff0000;
+            font-family: 'Orbitron', monospace;
+            font-size: 24px;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        #usd-value {
+            color: #ff6666;
+            font-size: 13px;
+        }
+
+        #action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        #action-buttons button {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #decrypt-btn {
+            background: linear-gradient(135deg, #00cc00, #008800);
+            color: #fff;
+            box-shadow: 0 0 30px rgba(0, 204, 0, 0.3);
+        }
+
+        #decrypt-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(0, 204, 0, 0.5);
+        }
+
+        #decrypt-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        #demo-btn {
+            background: linear-gradient(135deg, #ff6600, #cc4400);
+            color: #fff;
+            box-shadow: 0 0 30px rgba(255, 102, 0, 0.3);
+        }
+
+        #demo-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(255, 102, 0, 0.5);
+        }
+
+        #reset-btn {
+            background: linear-gradient(135deg, #666666, #444444);
+            color: #fff;
+            box-shadow: 0 0 30px rgba(100, 100, 100, 0.2);
+        }
+
+        #reset-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(100, 100, 100, 0.4);
+        }
+
+        #progress-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        #progress-bar {
+            flex: 1;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #ff000044;
+        }
+
+        #progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff0000, #ff4400);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        #progress-text {
+            color: #ff6666;
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        #footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #ff000022;
+        }
+
+        #footer-text {
+            color: #ff6666;
+            font-size: 12px;
+            opacity: 0.6;
+            letter-spacing: 1px;
+        }
+
+        #modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        #modal-content {
+            background: #1a0000;
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid #00cc00;
+            max-width: 500px;
+            text-align: center;
+            animation: modalIn 0.5s ease-out;
+            box-shadow: 0 0 60px rgba(0, 204, 0, 0.3);
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        #modal-title {
+            font-family: 'Orbitron', monospace;
+            color: #00cc00;
+            font-size: 28px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 30px rgba(0, 204, 0, 0.5);
+        }
+
+        #modal-message {
+            color: #cccccc;
+            font-size: 16px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        #modal-btn {
+            background: linear-gradient(135deg, #00cc00, #008800);
+            color: #fff;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 10px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #modal-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 204, 0, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            #ransomware-container {
+                padding: 20px;
+                max-height: 98vh;
+            }
+            
+            #header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            #timer {
+                text-align: left;
+                width: 100%;
+            }
+            
+            #time-display {
+                font-size: 24px;
+            }
+            
+            #title {
+                font-size: 20px;
+            }
+            
+            #payment-info {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            #bitcoin-address {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            
+            #amount-section {
+                justify-content: center;
+            }
+            
+            #action-buttons button {
+                flex: 1;
+                min-width: 120px;
+                font-size: 12px;
+                padding: 12px 20px;
+            }
+            
+            #skull-icon {
+                font-size: 60px;
+            }
+            
+            #main-message {
+                font-size: 13px;
+            }
+            
+            #warning-message {
+                font-size: 12px;
+            }
+            
+            #modal-content {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+            
+            #modal-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <div id="ransomware-container">
+            <div id="header">
+                <div id="status-indicator">
+                    <span id="status-dot"></span>
+                    <span id="status-text">SYSTEM ENCRYPTED</span>
+                </div>
+                <div id="timer">
+                    <span id="time-display">48:00:00</span>
+                    <span id="timer-label">TIME REMAINING</span>
+                </div>
+            </div>
+
+            <div id="main-content">
+                <div id="icon-container">
+                    <div id="skull-icon">☠</div>
+                </div>
+                
+                <h1 id="title">YOUR FILES HAVE BEEN ENCRYPTED</h1>
+                
+                <div id="message-box">
+                    <p id="main-message">
+                        All your files, documents, photos, databases, and other important data have been encrypted 
+                        with military-grade AES-256 encryption. No one can decrypt your files without our private key.
+                    </p>
+                    <p id="warning-message">
+                        <strong>WARNING:</strong> Do not attempt to restart, shut down, or use any recovery software. 
+                        This will result in permanent data loss. You have exactly 48 hours to pay the ransom.
+                    </p>
+                </div>
+
+                <div id="file-list">
+                    <h3>Encrypted Files (<span id="file-count">0</span>)</h3>
+                    <div id="file-scroll">
+                        <ul id="encrypted-files"></ul>
+                    </div>
+                </div>
+
+                <div id="payment-section">
+                    <div id="payment-info">
+                        <div id="bitcoin-address">
+                            <span id="btc-label">Bitcoin Address:</span>
+                            <span id="btc-address">1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa</span>
+                            <button id="copy-btn" onclick="copyAddress()"> Copy</button>
+                        </div>
+                        <div id="amount-section">
+                            <span id="amount-label">Ransom Amount:</span>
+                            <span id="amount-value">0.5 BTC</span>
+                            <span id="usd-value">(~$15,000 USD)</span>
+                        </div>
+                    </div>
+
+                    <div id="action-buttons">
+                        <button id="decrypt-btn" onclick="startDecryption()" disabled> DECRYPT FILES</button>
+                        <button id="demo-btn" onclick="simulateEncryption()"> DEMO ENCRYPTION</button>
+                        <button id="reset-btn" onclick="resetSystem()"> RESET SIMULATION</button>
+                    </div>
+
+                    <div id="progress-container">
+                        <div id="progress-bar">
+                            <div id="progress-fill"></div>
+                        </div>
+                        <span id="progress-text">0%</span>
+                    </div>
+                </div>
+
+                <div id="footer">
+                    <p id="footer-text">Decryption key will be provided upon payment confirmation. Maximum 3 attempts.</p>
+                </div>
+            </div>
+
+            <div id="modal">
+                <div id="modal-content">
+                    <h2 id="modal-title">Decryption Successful</h2>
+                    <p id="modal-message">All files have been successfully decrypted.</p>
+                    <button id="modal-btn" onclick="closeModal()">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ransomware Simulation Engine
+        class RansomwareSimulator {
+            constructor() {
+                this.encryptedFiles = [];
+                this.isEncrypted = false;
+                this.isDecrypting = false;
+                this.progress = 0;
+                this.timerInterval = null;
+                this.timeRemaining = 48 * 60 * 60;
+                this.decryptionKey = this.generateDecryptionKey();
+                this.fileExtensions = [
+                    '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx',
+                    '.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff',
+                    '.mp3', '.wav', '.aac', '.flac', '.ogg',
+                    '.mp4', '.avi', '.mov', '.wmv', '.flv', '.mkv',
+                    '.zip', '.rar', '.7z', '.tar', '.gz',
+                    '.txt', '.log', '.csv', '.dat', '.xml', '.json',
+                    '.sql', '.db', '.mdb', '.accdb',
+                    '.php', '.html', '.css', '.js', '.py', '.java', '.cpp',
+                    '.psd', '.ai', '.eps', '.svg',
+                    '.exe', '.dll', '.msi', '.apk'
+                ];
+                this.fileNames = [
+                    'Document', 'Report', 'Data', 'Backup', 'Photos', 'Project',
+                    'Invoice', 'Contract', 'Agreement', 'Proposal', 'Presentation',
+                    'Spreadsheet', 'Database', 'Configuration', 'Archive',
+                    'Source_Code', 'Application', 'Library', 'Resource'
+                ];
+                this.initialize();
+            }
+
+            initialize() {
+                this.updateTimer();
+                this.startTimer();
+                setTimeout(() => this.simulateEncryption(), 500);
+            }
+
+            generateDecryptionKey() {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+                let key = 'D3CRYPT-';
+                for (let i = 0; i < 32; i++) {
+                    key += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return key;
+            }
+
+            generateRandomFile() {
+                const name = this.fileNames[Math.floor(Math.random() * this.fileNames.length)];
+                const ext = this.fileExtensions[Math.floor(Math.random() * this.fileExtensions.length)];
+                const size = (Math.random() * 10 + 0.1).toFixed(2);
+                const originalName = name + ext;
+                const encryptedName = this.encryptFileName(originalName);
+                return {
+                    original: originalName,
+                    encrypted: encryptedName,
+                    size: size,
+                    extension: ext
+                };
+            }
+
+            encryptFileName(name) {
+                const ext = name.substring(name.lastIndexOf('.'));
+                const base = name.substring(0, name.lastIndexOf('.'));
+                const encrypted = btoa(base).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16);
+                return encrypted + ext + '.encrypted';
+            }
+
+            simulateEncryption() {
+                if (this.isEncrypted) return;
+                
+                this.isEncrypted = true;
+                const fileList = document.getElementById('encrypted-files');
+                const fileCount = document.getElementById('file-count');
+                
+                const count = Math.floor(Math.random() * 30) + 20;
+                this.encryptedFiles = [];
+                
+                for (let i = 0; i < count; i++) {
+                    this.encryptedFiles.push(this.generateRandomFile());
+                }
+                
+                this.encryptedFiles.sort((a, b) => a.extension.localeCompare(b.extension));
+                
+                fileList.innerHTML = '';
+                this.encryptedFiles.forEach((file, index) => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <span> ${file.encrypted}</span>
+                        <span class="file-size">${file.size} MB</span>
+                    `;
+                    li.style.animationDelay = index * 0.05 + 's';
+                    fileList.appendChild(li);
+                });
+                
+                fileCount.textContent = this.encryptedFiles.length;
+                document.getElementById('status-text').textContent = ' ENCRYPTED';
+                document.getElementById('status-dot').style.background = '#ff0000';
+                document.getElementById('status-dot').style.boxShadow = '0 0 40px #ff0000';
+                document.getElementById('title').textContent = ' YOUR FILES HAVE BEEN ENCRYPTED';
+                document.getElementById('decrypt-btn').disabled = false;
+                this.flashScreen('rgba(255, 0, 0, 0.2)');
+                console.log('[Ransomware] Encrypted ' + this.encryptedFiles.length + ' files. Key: ' + this.decryptionKey);
+            }
+
+            startDecryption() {
+                if (this.isDecrypting || !this.isEncrypted) return;
+                
+                this.isDecrypting = true;
+                document.getElementById('decrypt-btn').disabled = true;
+                document.getElementById('status-text').textContent = ' DECRYPTING...';
+                
+                let progress = 0;
+                const total = this.encryptedFiles.length;
+                const progressFill = document.getElementById('progress-fill');
+                const progressText = document.getElementById('progress-text');
+                
+                const interval = setInterval(() => {
+                    if (progress < 100) {
+                        progress += 1;
+                        progressFill.style.width = progress + '%';
+                        progressText.textContent = progress + '%';
+                    } else {
+                        clearInterval(interval);
+                        this.completeDecryption();
+                    }
+                }, 100);
+            }
+
+            completeDecryption() {
+                this.isEncrypted = false;
+                this.isDecrypting = false;
+                
+                document.getElementById('encrypted-files').innerHTML = '';
+                document.getElementById('file-count').textContent = '0';
+                document.getElementById('status-text').textContent = '✅ DECRYPTED';
+                document.getElementById('status-dot').style.background = '#00cc00';
+                document.getElementById('status-dot').style.boxShadow = '0 0 40px #00cc00';
+                document.getElementById('title').textContent = '✅ FILES RESTORED SUCCESSFULLY';
+                
+                this.showModal(
+                    'DECRYPTION COMPLETE',
+                    'All ' + this.encryptedFiles.length + ' files have been successfully decrypted. Your data is safe.',
+                    'success'
+                );
+                
+                document.getElementById('progress-fill').style.width = '0%';
+                document.getElementById('progress-text').textContent = '0%';
+                document.getElementById('decrypt-btn').disabled = true;
+                this.flashScreen('rgba(0, 204, 0, 0.2)');
+                console.log('[Ransomware] Decryption completed.');
+            }
+
+            resetSystem() {
+                this.encryptedFiles = [];
+                this.isEncrypted = false;
+                this.isDecrypting = false;
+                this.progress = 0;
+                
+                document.getElementById('encrypted-files').innerHTML = '';
+                document.getElementById('file-count').textContent = '0';
+                document.getElementById('status-text').textContent = '🔄 SYSTEM READY';
+                document.getElementById('status-dot').style.background = '#ff8800';
+                document.getElementById('status-dot').style.boxShadow = '0 0 20px #ff8800';
+                document.getElementById('title').textContent = 'SYSTEM READY - DEMO MODE';
+                document.getElementById('progress-fill').style.width = '0%';
+                document.getElementById('progress-text').textContent = '0%';
+                document.getElementById('decrypt-btn').disabled = true;
+                
+                this.timeRemaining = 48 * 60 * 60;
+                this.updateTimer();
+                document.getElementById('modal').style.display = 'none';
+                console.log('[Ransomware] System reset.');
+            }
+
+            updateTimer() {
+                if (this.timeRemaining <= 0) {
+                    document.getElementById('time-display').textContent = '00:00:00';
+                    document.getElementById('time-display').style.color = '#ff0000';
+                    return;
+                }
+                
+                const hours = Math.floor(this.timeRemaining / 3600);
+                const minutes = Math.floor((this.timeRemaining % 3600) / 60);
+                const seconds = this.timeRemaining % 60;
+                
+                const timeStr = String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+                document.getElementById('time-display').textContent = timeStr;
+            }
+
+            startTimer() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                
+                this.timerInterval = setInterval(() => {
+                    if (this.timeRemaining > 0) {
+                        this.timeRemaining--;
+                        this.updateTimer();
+                        
+                        if (this.timeRemaining < 3600 && this.timeRemaining % 2 === 0) {
+                            document.getElementById('time-display').style.color = '#ff0000';
+                        } else if (this.timeRemaining < 3600) {
+                            document.getElementById('time-display').style.color = '#ff3333';
+                        }
+                    } else {
+                        clearInterval(this.timerInterval);
+                        document.getElementById('time-display').textContent = 'TIME EXPIRED';
+                        document.getElementById('time-display').style.color = '#ff0000';
+                        document.getElementById('time-display').style.animation = 'blink 0.5s infinite';
+                    }
+                }, 1000);
+            }
+
+            flashScreen(color) {
+                const overlay = document.getElementById('overlay');
+                const originalBg = overlay.style.background;
+                overlay.style.background = color;
+                overlay.style.transition = 'background 0.1s';
+                setTimeout(() => {
+                    overlay.style.background = originalBg;
+                    overlay.style.transition = '';
+                }, 300);
+            }
+
+            showModal(title, message, type) {
+                const modal = document.getElementById('modal');
+                const modalTitle = document.getElementById('modal-title');
+                const modalMessage = document.getElementById('modal-message');
+                const modalBtn = document.getElementById('modal-btn');
+                
+                modalTitle.textContent = title;
+                modalMessage.textContent = message;
+                
+                if (type === 'success') {
+                    modalTitle.style.color = '#00cc00';
+                    modalTitle.style.textShadow = '0 0 30px rgba(0, 204, 0, 0.5)';
+                    modalBtn.style.background = 'linear-gradient(135deg, #00cc00, #008800)';
+                    document.getElementById('modal-content').style.borderColor = '#00cc00';
+                } else {
+                    modalTitle.style.color = '#ff0000';
+                    modalTitle.style.textShadow = '0 0 30px rgba(255, 0, 0, 0.5)';
+                    modalBtn.style.background = 'linear-gradient(135deg, #ff0000, #cc0000)';
+                    document.getElementById('modal-content').style.borderColor = '#ff0000';
+                }
+                
+                modal.style.display = 'flex';
+            }
+
+            closeModal() {
+                document.getElementById('modal').style.display = 'none';
+            }
+
+            copyAddress() {
+                const address = document.getElementById('btc-address').textContent;
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(address).then(() => {
+                        const btn = document.getElementById('copy-btn');
+                        const originalText = btn.textContent;
+                        btn.textContent = '✅ Copied!';
+                        setTimeout(() => { btn.textContent = originalText; }, 2000);
+                    });
+                } else {
+                    const range = document.createRange();
+                    range.selectNode(document.getElementById('btc-address'));
+                    window.getSelection().removeAllRanges();
+                    window.getSelection().addRange(range);
+                    document.execCommand('copy');
+                    const btn = document.getElementById('copy-btn');
+                    const originalText = btn.textContent;
+                    btn.textContent = '✅ Copied!';
+                    setTimeout(() => { btn.textContent = originalText; }, 2000);
+                }
+            }
+        }
+
+        // Initialize
+        const ransomware = new RansomwareSimulator();
+
+        // Global functions for HTML onclick
+        function simulateEncryption() { ransomware.simulateEncryption(); }
+        function startDecryption() { ransomware.startDecryption(); }
+        function resetSystem() { ransomware.resetSystem(); }
+        function copyAddress() { ransomware.copyAddress(); }
+        function closeModal() { ransomware.closeModal(); }
+
+        console.log('[Ransomware] Simulation loaded. Ready.');
+        console.log('[Ransomware] Decryption Key:', ransomware.decryptionKey);
+    </script>
+</body>
+</html>
